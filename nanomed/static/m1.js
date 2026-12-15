@@ -9,7 +9,7 @@ function state(next, status, action) {
   phase = next;
   $('state').textContent = status;
   $('start').textContent = action;
-  $('start').disabled = next === 'loading';
+  $('start').setAttribute('aria-disabled', String(next === 'loading'));
   $('export').disabled = !rows.length;
 }
 

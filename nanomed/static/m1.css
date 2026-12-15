@@ -29,7 +29,7 @@ section,.note {min-width:0;background:var(--paper);padding:22px;border:1px solid
 button,input {font:inherit;color:inherit;min-width:0}
 button {background:var(--paper);border:1px solid var(--line);border-radius:9px;font-weight:600;padding:9px 16px;cursor:pointer}
 button:enabled:hover {border-color:var(--series)}
-button:disabled {opacity:.55;cursor:default}
+button:disabled,button[aria-disabled=true] {opacity:.55;cursor:default}
 :focus-visible {outline:3px solid #e98836;outline-offset:3px}
 .switch {gap:0;padding:3px;background:var(--bg);border-radius:10px}
 .switch button {font-size:13px;padding:4px 15px;border-color:transparent;color:var(--muted);background:none;border-radius:7px}

@@ -70,7 +70,7 @@
     </div>
     <p class="hint" style="margin-top:16px">仿真速度 (mm/s) · 时间 (s)</p>
     <div id="plot"><svg id="chart" role="img" aria-label="仿真速度随时间变化图，完整数据见下方表格"></svg><span id="tip" hidden></span></div>
-    <details id="records"><summary>逐帧数据表</summary><div class="scroll"><table><thead><tr><th>时间 (s)</th><th>X (mm)</th><th>Y (mm)</th><th>速度 (mm/s)</th><th>目标距离 (mm)</th></tr></thead><tbody id="samples"></tbody></table></div></details>
+    <details id="records"><summary>逐帧数据表</summary><div class="scroll" tabindex="0" role="region" aria-label="逐帧仿真数据"><table><thead><tr><th>时间 (s)</th><th>X (mm)</th><th>Y (mm)</th><th>速度 (mm/s)</th><th>目标距离 (mm)</th></tr></thead><tbody id="samples"></tbody></table></div></details>
   </section>
   <details class="note"><summary>模型假设与实验方法</summary><p>左上为原点，向右为 X 正向，向下为 Y 正向。球心从 (26, 72) mm 静止出发。虚线边框限制球心位置，直径影响边界，不改变动力学系数。修改参数或目标会清空当前记录。</p><p>模型沿目标方向施加有上限的驱动和线性阻力。距离不超过 0.05 mm 且速度不超过 0.1 mm/s 时结束。该过程不模拟真实磁场、滚动摩擦、流体或遮挡，也不使用摄像头反馈。请先导出记录再离开页面。</p></details>
   <footer>NanoMed M1 · 仅供非临床研究与教学，禁止用于诊断或治疗。</footer>
