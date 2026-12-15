@@ -5,7 +5,10 @@ import json, os, shutil, zipfile
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException, Body
 from . import __version__
 from .simulation import simulate
-from fastapi.responses import FileResponse
+from .navigation import Scene, compare
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from .core import Settings, generate_synthetic, analyze, benchmark, browser_video
 
@@ -16,11 +19,29 @@ app = FastAPI(title='NanoMed Tracker', version=__version__, docs_url=None, redoc
 app.mount('/static', StaticFiles(directory=ROOT/'static'), name='static')
 ALLOWED = {'synthetic.mp4','ground_truth.csv','tracks.csv','track_summary.csv','trajectories.png','annotated.mp4','metrics.json','results.zip'}
 
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    try:
+        return await request_validation_exception_handler(request, exc)
+    except ValueError:
+        # An overflowing JSON number cannot be echoed in the validation response.
+        return JSONResponse(status_code=422, content={'detail': '请使用有效范围内的有限数值。'})
+
 @app.get('/')
 def home(): return FileResponse(ROOT/'static'/'index.html')
 
 @app.get('/m1')
 def m1(): return FileResponse(ROOT/'static'/'m1.html')
+
+@app.get('/navigation')
+def navigation(): return FileResponse(ROOT/'static'/'navigation.html')
+
+@app.post('/api/navigation')
+def navigation_experiment(scene: Scene):
+    try:
+        return compare(scene)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
 
 @app.post('/api/m1')
 def experiment(x: float = Body(...), y: float = Body(...),

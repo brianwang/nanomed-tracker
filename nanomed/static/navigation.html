@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>导航实验 · NanoMed</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/m1.css">
+  <link rel="stylesheet" href="/static/navigation.css">
+  <script type="module" src="/static/navigation.js"></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="工作区">
+  <strong><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><circle cx="18" cy="18" r="6" fill="#79e4c6"/><g stroke="#79e4c6" stroke-width="1.7" fill="none"><ellipse cx="18" cy="18" rx="17" ry="9" transform="rotate(-40 18 18)"/><ellipse cx="18" cy="18" rx="17" ry="9" transform="rotate(40 18 18)"/></g></svg>NanoMed <small>V0.3</small></strong>
+  <a href="/">视频追踪</a><a href="/m1">M1 实验台</a><a href="/navigation" aria-current="page">导航实验</a>
+</nav></header>
+<main class="wrap">
+  <div class="intro"><div><div class="eyebrow">M1 / NAVIGATION</div><h1>多航点导航实验</h1></div><p>非生物桌面仿真 · 同一路线，三轮配对比较</p></div>
+  <noscript>请启用 JavaScript 以编辑地图和运行仿真。</noscript>
+  <form id="scene" action="/api/navigation" method="post" aria-label="导航实验设置">
+    <section class="map">
+      <div class="row"><h2>仿真地图</h2><span id="state" role="status">待运行</span></div>
+      <div class="row hint"><span>160 × 100 mm · 每格 10 mm</span><output id="cursor" aria-live="off">起点 (26, 72)</output></div>
+      <div class="board">
+        <svg id="arena" viewBox="0 0 160 100" role="img" aria-label="仿真桌面，左上为原点，向右为 X，向下为 Y。可在地图编辑区输入坐标。">
+          <defs>
+            <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="var(--grid)" stroke-width=".32"/></pattern>
+            <pattern id="hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V2" stroke="var(--muted)" stroke-width=".45"/></pattern>
+          </defs>
+          <rect width="160" height="100" fill="url(#grid)"/>
+          <g id="terrain"></g>
+          <polyline id="plan" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="1 2"/>
+          <g id="tracks"></g><g id="markers"></g>
+        </svg>
+      </div>
+      <div class="row legend"><span class="ref">A* 路线</span><span class="p">P 实线</span><span class="pid">PID 虚线</span><span>虚圈为球心禁区</span></div>
+      <div class="actions"><button id="start" type="submit">运行对比</button><button id="defaults" type="button">恢复示例</button></div>
+      <p id="error" role="alert" tabindex="-1"></p>
+      <div class="row playback"><label for="round">回放</label><select id="round" name="round" disabled><option value="0">第 1 轮</option><option value="1">第 2 轮</option><option value="2">第 3 轮</option></select>
+        <input id="timeline" name="timeline" type="range" min="0" max="0" value="0" aria-label="回放进度" disabled><output id="clock" for="timeline" aria-live="off">0.00 s</output>
+      </div>
+      <div id="positions" class="hint">点击地图添加障碍或航点，也可直接运行示例。</div>
+    </section>
+    <section class="editor">
+      <div class="row"><h2>地图编辑</h2><button type="button" id="clear">清空障碍</button></div>
+      <fieldset class="modes"><legend>点击地图添加</legend>
+        <input type="radio" name="mode" id="block" value="obstacles" checked><label for="block">障碍</label>
+        <input type="radio" name="mode" id="goal" value="waypoints"><label for="goal">航点</label>
+      </fieldset>
+      <p class="hint">按编号依次停靠。坐标与半径均为必填，单位 mm。</p>
+      <div class="coords hint" aria-hidden="true"><span>编号</span><span>X</span><span>Y</span><span>半径</span></div>
+      <div id="waypoints"></div><div id="obstacles"></div>
+      <div class="row add"><button type="button" id="addGoal">＋ 航点</button><button type="button" id="addBlock">＋ 障碍</button></div>
+      <h2>实验参数</h2>
+      <div class="fields">
+        <label>直径 mm<input name="diameter" id="diameter" type="number" min="6" max="16" value="10" required></label>
+        <label>限速 mm/s<input name="limit" type="number" min="10" max="60" value="30" required></label>
+        <label>阻力 s⁻¹<input name="drag" type="number" min="1" max="12" step="0.1" value="5" required></label>
+        <label>噪声 σ mm<input name="noise" type="number" min="0" max="2" step="0.05" value="0.2" required></label>
+        <label class="seed">起始种子<input name="seed" type="number" min="0" max="999999" value="42" required></label>
+      </div>
+      <details id="gains"><summary>控制增益 · 共用 Kp</summary><div class="fields">
+        <label>Kp<input name="kp" type="number" min="1" max="100" step="0.1" value="28" required></label>
+        <label>Ki<input name="ki" type="number" min="0" max="20" step="0.1" value="2" required></label>
+        <label>Kd<input name="kd" type="number" min="0" max="20" step="0.1" value="5" required></label>
+      </div></details>
+    </section>
+  </form>
+  <section class="monitor">
+    <div class="row"><h2>三轮实验结果</h2><button id="download" disabled>导出实验 JSON</button></div>
+    <p class="hint">同轮共享随机种子。平均用时只计成功轮次，路径偏差为全部轮次的平均 RMSE。三轮仅供探索。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="控制器汇总">
+      <table><thead><tr><th>控制器</th><th>到达次数</th><th>平均用时 (s)</th><th>路径偏差 (mm)</th></tr></thead><tbody id="totals"></tbody></table>
+    </div>
+    <details><summary>逐轮结果与失败原因</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="逐轮实验数据">
+        <table><thead><tr><th>种子</th><th>控制器</th><th>状态</th><th>已停靠</th><th>耗时 (s)</th><th>RMSE (mm)</th></tr></thead><tbody id="trials"></tbody></table>
+      </div>
+    </details>
+  </section>
+  <details class="note"><summary>规划、控制与指标说明</summary>
+    <p>A* 在 2 mm 网格上逐段规划，优先预留 2 mm 额外避障间距。路线与每步运动都按整个球体检查。窄通道可能因网格分辨率而漏检。</p>
+    <p>P 按测得的位置误差修正运动。PID 还累积误差并用滤波后的速度估计抑制振荡。阻力与速度成正比，噪声作用于每轴的位置读数。Kp、Ki、Kd 的单位依次为 s⁻²、s⁻³、s⁻¹。</p>
+    <p>以 60 Hz 更新。球心距航点不超过 1 mm 且速度不超过 2 mm/s 时计为停靠。碰撞或超过 60 秒即结束。偏差按仿真真值到当前规划线段的最短距离计算，失败轮次也保留到终止帧。</p>
+    <p>JSON 包含参数、路线与六次完整仿真。回放可暂停或拖动，修改地图和参数会清除结果。</p>
+  </details>
+  <footer>仅限非临床科研 · 无硬件连接 · 禁止导入患者数据或用于人体治疗</footer>
+</main>
+</body>
+</html>

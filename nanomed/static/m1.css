@@ -76,6 +76,11 @@ th,td {border-bottom:1px solid var(--line);padding:3px 8px}
 .note {padding:15px 22px}.note p {margin-top:10px;font-size:14px}
 footer {text-align:center;padding:24px 0}
 @media(max-width:900px){.panels {grid-template-columns:1fr}.viewport{min-height:330px}.wrap{max-width:740px}}
+@media(max-width:430px){
+  nav.wrap {flex-wrap:wrap;justify-content:space-between;gap:0;padding-top:10px}
+  nav strong {flex-basis:100%;justify-content:center}
+  nav a {padding:12px 4px}
+}
 @media(max-width:600px){
   .wrap{padding:0 16px}nav{gap:13px}nav strong{font-size:16px;gap:5px}nav strong svg{width:24px}nav small{display:none}nav a{font-size:13px}
   .intro{margin:18px 0 14px}.panels{gap:14px}section,.note{padding:14px;border-radius:13px}.viewport{min-height:260px}

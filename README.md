@@ -4,9 +4,11 @@
 
 ![Recommended Python 3.10–3.13](https://img.shields.io/badge/Python-3.10%E2%80%933.13-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-00897B) ![OpenCV](https://img.shields.io/badge/Vision-OpenCV-5C3EE8) [![Tests with pytest](https://img.shields.io/badge/Tests-pytest-0A7494)](tests/test_tracker.py)
 
-Track particles in a video or simulate a passive spherical robot moving across a tabletop. NanoMed Tracker v0.2 runs locally. The synthetic video demo compares detections with known positions; the M1 simulator generates reference trajectories, not measurements.
+Track particles in a video or simulate a passive spherical robot moving across a tabletop. NanoMed Tracker v0.3 runs locally. The synthetic video demo compares detections with known positions; the M1 simulator generates reference trajectories, not measurements.
 
-**New: [M1 robot design and tabletop build guide](docs/M1.md)** · [Workbench preview](docs/m1.png). After startup, open [the M1 workbench](http://127.0.0.1:8501/m1) to rotate and separate the parts, set a target, inspect the speed curve and export samples. The 3D view uses locally bundled [Three.js r180](nanomed/static/three/LICENSE) and WebGL 2. Without WebGL, the 2D simulation still works. No hardware commands are sent.
+**New: [Navigation experiments](http://127.0.0.1:8501/navigation)** · [Preview](docs/navigation.png). Edit obstacles and waypoints, then compare P and PID on one planned route.
+
+**[M1 robot design and tabletop build guide](docs/M1.md)** · [Workbench preview](docs/m1.png). After startup, open [the M1 workbench](http://127.0.0.1:8501/m1) to rotate and separate the parts, set a target, inspect the speed curve and export samples. The 3D view uses locally bundled [Three.js r180](nanomed/static/three/LICENSE) and WebGL 2. Without WebGL, the 2D simulation still works. No hardware commands are sent.
 
 ![Six synthetic particles moving along separate paths, each with a numbered trail](examples/tracking.gif)
 
@@ -41,6 +43,23 @@ Open **[127.0.0.1:8501](http://127.0.0.1:8501)**. The interface is in Chinese. K
 2. **Analyze a video.** Choose **导入视频** (import video). MP4, AVI, MOV, MKV and WebM support depends on the codec. Select bright or dark particles, then adjust the area range, maximum displacement and allowed missed frames. Threshold `0` selects Otsu’s automatic threshold.
 3. **Set the units.** Leave `μm/px` at `0` for pixel speeds unless you have a traceable spatial calibration. The tracker assumes constant frame rate. Override the file’s fps only when you know the true frame rate.
 4. **Export results.** Download the annotated MP4, paths PNG, CSVs and metrics JSON individually or as a ZIP. Successful jobs retain inputs and results under `runs/`. Stop with Ctrl+C before manually removing job directories.
+
+## Navigation experiment
+
+Open `/navigation` and press **运行对比**. Click the map or edit the numbers to set up to 8 ordered waypoints and 16 circular obstacles (mm, origin at top left). Change the sphere diameter, speed cap, drag, position noise, gains or initial seed to run another comparison. The timeline and round selector replay results; **导出实验 JSON** saves all six runs, including failures. Send the exported `scene` object alone to `POST /api/navigation` to repeat the simulation. The API does not create video jobs.
+
+**Example, not a hardware benchmark.** The default scene uses two stops, three obstacles and seeds 42–44. Each pair uses identical per-axis Gaussian position noise draws (σ = 0.2 mm). These three paired trials are too few to establish a general ranking.
+
+| Controller | Completed | Mean successful time | Mean path RMSE, all trials |
+| --- | ---: | ---: | ---: |
+| P | 3/3 | 7.228 s | 0.677 mm |
+| PID | 3/3 | 8.039 s | 0.179 mm |
+
+[Planner and controller implementation](nanomed/navigation.py) · [Tests](tests/test_navigation.py)
+
+- A* connects each pair of stops on a 2 mm grid, then removes unnecessary turns. Obstacles are expanded by the sphere radius, first with 2 mm extra clearance and then without if needed. Every segment is checked, not just its endpoints. No grid route does not prove that no continuous path exists. Invalid placements return 422; a blocked leg produces no trials.
+- At 60 Hz the simulated acceleration is the drive (capped at 240 mm/s²) minus linear drag. P uses position error; PID adds a bounded integral and subtracts a filtered measurement derivative. Both use the same Kp. The simulator uses true position for turn switching and scoring, not for the noisy error signal. This is not a camera or a hardware control loop.
+- Each stop requires a center error ≤1 mm and speed ≤2 mm/s. Contact with an obstacle, leaving the table or a 60 s timeout ends a trial. Path RMSE uses the true center distance to the active planned segment, through the terminal sample. Compare it alongside completion counts: a short failed trial can have a low RMSE.
 
 ## Synthetic benchmark
 

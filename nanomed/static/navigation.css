@@ -1,0 +1,46 @@
+:root {--pid:#8650cc}
+@media(prefers-color-scheme:dark){:root {--pid:#a17ce6}}
+#scene {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(356px,1fr);gap:18px;align-items:start}
+.map {position:sticky;top:12px}
+.row {flex-wrap:wrap}
+.board {padding:0}
+#arena {font:600 3.1px system-ui;fill:var(--ink);text-anchor:middle}
+#arena text {pointer-events:none}
+#cursor,#clock,#positions {font:13px/1.7 ui-monospace,monospace}
+.legend {color:var(--muted);font-size:13px;gap:8px 16px;margin-top:12px;justify-content:flex-start}
+.legend span:last-child {margin-left:auto}
+.ref:before,.p:before,.pid:before {content:'';display:inline-block;width:24px;vertical-align:middle;margin-right:6px;border-top:3px dotted var(--muted)}
+.p:before {border-top:2px solid var(--series)}
+.pid:before {border-top:2px dashed var(--pid)}
+.playback {border-top:1px solid var(--line);padding-top:12px;margin:16px 0 8px;flex-wrap:nowrap;gap:8px}
+select {font:inherit;font-size:16px;background:var(--field);color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px}
+#timeline {flex:1;margin:0;min-width:30px}
+#clock {min-width:7ch;text-align:right}
+#positions {min-height:3.4em}
+#positions span {display:block}
+.editor button,.monitor button {font-size:13px;padding:7px 11px}
+.modes {border:0;padding:0;margin:14px 0 10px;display:flex;align-items:center;font-size:13px;gap:4px}
+.modes legend {float:left;padding:7px 12px 7px 0;color:var(--muted)}
+.modes label {padding:7px 9px 7px 0;cursor:pointer}
+.modes input {margin:0;accent-color:var(--series);width:16px;height:16px}
+.coords {display:grid;grid-template-columns:3.1em repeat(3,minmax(0,1fr)) 36px;align-items:center;gap:6px;margin-top:6px;font-size:13px}
+.coords input[type=number] {margin:0;padding:5px 6px}
+.coords button {font-size:17px;padding:2px;height:36px;grid-column:5}
+.add {gap:8px;margin:12px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.add button {flex:1}
+.fields,details,.monitor p {margin:12px 0}
+.fields {gap:10px}
+.seed {grid-column:span 2}
+.editor details,.monitor details {margin-bottom:0}
+input[type=number] {border-color:var(--grid)}
+input:user-invalid {border-color:var(--target)}
+#totals td {font-size:16px;padding-block:8px}
+th:first-child,td:first-child {text-align:left}
+.scroll {margin-top:10px}
+@media(max-width:900px){#scene{grid-template-columns:1fr}.map{position:static}.editor button,.coords button,.monitor button,select {min-height:44px}.coords input[type=number]{padding:9px 5px}}
+@media(max-width:500px){
+  .monitor > .scroll table {table-layout:fixed;white-space:normal;line-height:1.4}
+  .monitor > .scroll th,.monitor > .scroll td {font-size:12px;padding:6px 1px}
+  #totals td:before {width:12px;margin-right:4px}
+}
+@media(max-width:500px){.legend span:last-child{margin-left:0}.legend{font-size:12px;gap:6px 10px}.coords{gap:4px;grid-template-columns:2.9em repeat(3,minmax(0,1fr)) 32px}.playback label{display:none}#positions{font-size:12px}.fields input[type=number]{padding-inline:4px}.modes legend{padding-right:5px}.monitor button{padding-inline:7px}}
