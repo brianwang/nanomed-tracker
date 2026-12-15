@@ -1,7 +1,11 @@
+import * as camera from './vision.js';
+
+const vision = location.pathname === '/vision';
+if (vision) camera.setup();
 const $ = id => document.getElementById(id);
 const form = $('scene'), arena = $('arena'), timeline = $('timeline');
 const start = [26, 72];
-const labels = {arrived:'到达', collision:'碰撞', timeout:'超时'};
+const labels = {arrived:'到达', collision:'碰撞', timeout:'超时', lost:'持续丢失', false_stop:'误停'};
 const limits = {waypoints:8, obstacles:16};
 let experiment, request, frame, started;
 
@@ -107,6 +111,7 @@ function tableRow(body, values) {
   return row;
 }
 function results() {
+  if (vision) return camera.report(experiment,labels,tableRow);
   $('totals').replaceChildren();
   $('trials').replaceChildren();
   for (const controller of ['P','PID']) {
@@ -137,7 +142,7 @@ function invalidate() {
   $('positions').textContent = '点击地图添加障碍或航点，也可直接运行示例。';
   $('tracks').replaceChildren();
   $('plan').removeAttribute('points');
-  state('待运行','运行对比');
+  state('待运行',vision ? '运行视觉闭环' : '运行对比');
   drawMap();
   results();
 }
@@ -164,6 +169,7 @@ function display() {
     label.textContent = `${info} · ${index >= run.samples.length-1 ? labels[run.status] : '行进中'}`;
     $('positions').append(label);
   }
+  if (vision) camera.showFrame(experiment,index,svg);
 }
 function tick(now) {
   timeline.value = Math.floor((now-started)*60/1000);
@@ -239,7 +245,7 @@ form.onsubmit = async e => {
 $('download').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(experiment)], {type:'application/json'}));
-  a.download = `M1-navigation-${experiment.scene.seed}.json`;
+  a.download = `M1-${vision ? 'vision' : 'navigation'}-${experiment.scene.seed}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href),1000);
 };

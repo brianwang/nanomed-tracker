@@ -11,12 +11,52 @@
 </head>
 <body>
 <header><nav class="wrap" aria-label="工作区">
-  <strong><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><circle cx="18" cy="18" r="6" fill="#79e4c6"/><g stroke="#79e4c6" stroke-width="1.7" fill="none"><ellipse cx="18" cy="18" rx="17" ry="9" transform="rotate(-40 18 18)"/><ellipse cx="18" cy="18" rx="17" ry="9" transform="rotate(40 18 18)"/></g></svg>NanoMed <small>V0.3</small></strong>
-  <a href="/">视频追踪</a><a href="/m1">M1 实验台</a><a href="/navigation" aria-current="page">导航实验</a>
+  <strong><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><circle cx="18" cy="18" r="6" fill="#79e4c6"/><g stroke="#79e4c6" stroke-width="1.7" fill="none"><ellipse cx="18" cy="18" rx="17" ry="9" transform="rotate(-40 18 18)"/><ellipse cx="18" cy="18" rx="17" ry="9" transform="rotate(40 18 18)"/></g></svg>NanoMed <small>V0.4</small></strong>
+  <a href="/">视频追踪</a><a href="/m1">M1 实验台</a><a href="/navigation" aria-current="page">导航实验</a><a href="/vision">视觉闭环</a>
 </nav></header>
 <main class="wrap">
   <div class="intro"><div><div class="eyebrow">M1 / NAVIGATION</div><h1>多航点导航实验</h1></div><p>非生物桌面仿真 · 同一路线，三轮配对比较</p></div>
   <noscript>请启用 JavaScript 以编辑地图和运行仿真。</noscript>
+  <template id="cameraTemplate">
+    <div class="camera">
+      <div class="row"><h2>虚拟相机</h2><span class="hint">320 × 200 px · 60 Hz</span></div>
+      <div class="sensor">
+        <span id="standby">运行后查看原始图像与识别中心</span>
+        <svg viewBox="0 0 320 200" role="img" aria-label="当前仿真图像，白色为球，十字为检测中心">
+          <image id="capture" width="320" height="200"/>
+          <path id="centroid" d="M-15 0H15 M0 -15V15" stroke="#ff7733" stroke-width="1.5" visibility="hidden"/>
+        </svg>
+      </div>
+      <div class="row"><span id="frameNumber">等待采集</span><button id="nextMiss" type="button" disabled>下一次漏检</button></div>
+      <p class="hint" id="observation">白色为球，十字为 OpenCV 识别中心。</p>
+      <div class="fields"><label>延迟 (0–30 帧)<input type="number" name="delay" min="0" max="30" value="2" required></label>
+      <label>目标丢失率 (0–100%)<input type="number" name="loss" min="0" max="100" value="5" required></label></div>
+    </div>
+  </template>
+  <template id="visionReport">
+    <div class="row"><h2>视觉闭环评估</h2><button id="download" disabled>导出实验 JSON</button></div>
+    <p class="hint" id="verdict">单次 PID 仿真 · 仅根据收到的图像检测结果控制运动，真实坐标用于评分。</p>
+    <dl class="scores">
+      <div><dt>识别成功 / 采集帧</dt><dd id="identified">—</dd></div>
+      <div><dt>反馈有效 / 总帧数</dt><dd id="received">—</dd></div>
+      <div><dt>识别 RMSE (mm)</dt><dd id="opticalError">—</dd></div>
+      <div><dt>反馈 RMSE (mm)</dt><dd id="feedbackError">—</dd></div>
+    </dl>
+    <p class="hint">识别误差比较同一帧的检测坐标与真值；反馈误差比较控制器收到的坐标与当前真值。两项都只统计有效观测。</p>
+    <details><summary>停靠判定明细</summary>
+      <p class="hint">评分使用未舍入的真值（误差 ≤ 1 mm，速度 ≤ 2 mm/s）。表格只显示三位小数。</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="航点评分">
+        <table><thead><tr><th>航点</th><th>判定时间 (s)</th><th>真值误差 (mm)</th><th>真值速度 (mm/s)</th><th>评分</th></tr></thead><tbody id="stops"></tbody></table>
+      </div>
+    </details>
+  </template>
+  <template id="visionNotes">
+    <summary>视觉闭环如何工作</summary>
+    <p>沿用导航实验的 A* 路线和球体模型。每帧先渲染灰度桌面，再用视频追踪模块的 OpenCV 检测器提取亮球质心。每毫米 2 像素；位置噪声在绘制前加入。目标丢失时画面只剩背景与障碍。</p>
+    <p>相机画面是当前采集帧，地图十字是延迟后收到的位置。PID 用有效观测估计速度；等待或漏检时驱动为零，球仍会滑行。连续 60 次漏检、碰撞或达到 60 秒时限即结束。</p>
+    <p>检测位置进入拐点 1 mm 内即可转向。连续 5 帧测得航点误差 ≤0.75 mm 且估计速度 ≤2 mm/s 才声明停靠。事后按声明时的真实误差 ≤1 mm 且真实速度 ≤2 mm/s 评分，未通过即为误停。</p>
+    <p>单次仿真只使用一个种子。JSON 包含参数、路线、逐帧 PNG、检测中心、反馈来源帧和驱动向量。帧号从 0 开始。未接入真实相机或硬件。</p>
+  </template>
   <form id="scene" action="/api/navigation" method="post" aria-label="导航实验设置">
     <section class="map">
       <div class="row"><h2>仿真地图</h2><span id="state" role="status">待运行</span></div>

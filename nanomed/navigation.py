@@ -81,6 +81,12 @@ def capped(vector, limit):
     return vector * (limit / abs(vector)) if abs(vector) > limit else vector
 
 
+def advance(scene, position, velocity, drive):
+    velocity += (capped(drive, 240) - scene.drag * velocity) / HZ
+    velocity = capped(velocity, scene.limit)
+    return position + velocity / HZ, velocity
+
+
 def trial(scene, route, stops, controller, seed):
     # Complex numbers encode 2D vectors. Both controllers draw the same noise per tick.
     rng = Random(seed)
@@ -113,9 +119,7 @@ def trial(scene, route, stops, controller, seed):
             derivative += .2 * ((measured - previous) * HZ - derivative)
             previous = measured
             drive += scene.ki * integral - scene.kd * derivative
-        velocity += (capped(drive, 240) - scene.drag * velocity) / HZ
-        velocity = capped(velocity, scene.limit)
-        position += velocity / HZ
+        position, velocity = advance(scene, position, velocity, drive)
         nxt = (position.real, position.imag)
         deviation = segment_distance(nxt, route[index-1], route[index])
         samples.append([round(v, 6) for v in ((step+1)/HZ, *nxt, abs(velocity), deviation)])
@@ -127,7 +131,7 @@ def trial(scene, route, stops, controller, seed):
                 rmse_mm=round(sqrt(sum(s[4]**2 for s in samples) / len(samples)), 6))
 
 
-def compare(scene):
+def plan(scene):
     for i, (x, y, r) in enumerate(scene.obstacles, 1):
         if not (2 <= r <= 30 and r <= x <= WIDTH-r and r <= y <= HEIGHT-r):
             raise ValueError(f'障碍 {i} 超出桌面或半径不在 2–30 mm 内。')
@@ -140,9 +144,16 @@ def compare(scene):
         # Prefer extra clearance for tracking error, but allow narrow passages.
         leg = plan_leg(route[-1], goal, scene, 2) or plan_leg(route[-1], goal, scene, 0)
         if not leg:
-            return dict(blocked_leg=i, route=[], runs=[])
+            return [], set(), i
         route.extend(leg)
         stops.add(len(route)-1)
+    return route, stops, None
+
+
+def compare(scene):
+    route, stops, blocked = plan(scene)
+    if blocked:
+        return dict(blocked_leg=blocked, route=[], runs=[])
     runs = [trial(scene, route, stops, controller, (scene.seed + i) % 1_000_000)
             for i in range(3) for controller in ('P', 'PID')]
     return dict(blocked_leg=None, route=route, runs=runs)

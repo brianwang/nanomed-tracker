@@ -6,6 +6,7 @@ from fastapi import FastAPI, File, Form, UploadFile, HTTPException, Body
 from . import __version__
 from .simulation import simulate
 from .navigation import Scene, compare
+from .vision import VisionScene, simulate_vision
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
@@ -33,8 +34,16 @@ def home(): return FileResponse(ROOT/'static'/'index.html')
 @app.get('/m1')
 def m1(): return FileResponse(ROOT/'static'/'m1.html')
 
+@app.get('/vision')
 @app.get('/navigation')
 def navigation(): return FileResponse(ROOT/'static'/'navigation.html')
+
+@app.post('/api/vision')
+def vision_experiment(scene: VisionScene):
+    try:
+        return simulate_vision(scene)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
 
 @app.post('/api/navigation')
 def navigation_experiment(scene: Scene):

@@ -76,7 +76,7 @@ th,td {border-bottom:1px solid var(--line);padding:3px 8px}
 .note {padding:15px 22px}.note p {margin-top:10px;font-size:14px}
 footer {text-align:center;padding:24px 0}
 @media(max-width:900px){.panels {grid-template-columns:1fr}.viewport{min-height:330px}.wrap{max-width:740px}}
-@media(max-width:430px){
+@media(max-width:510px){
   nav.wrap {flex-wrap:wrap;justify-content:space-between;gap:0;padding-top:10px}
   nav strong {flex-basis:100%;justify-content:center}
   nav a {padding:12px 4px}

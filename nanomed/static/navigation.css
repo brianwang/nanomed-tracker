@@ -4,6 +4,17 @@
 .map {position:sticky;top:12px}
 .row {flex-wrap:wrap}
 .board {padding:0}
+.camera {border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:6px}
+.camera .fields {grid-template-columns:1fr 1.35fr}
+.sensor {display:grid;place-items:center;background:#161616;color:#d8e3e7;font-size:13px;border-radius:10px;margin:12px 0;overflow:hidden}
+.sensor>* {grid-area:1 / 1}
+.sensor svg {width:100%;display:block}
+#frameNumber {font:600 14px ui-monospace,monospace}
+#observation {margin-top:6px;font-variant-numeric:tabular-nums}
+.scores {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin:16px 0}
+.scores dt {font-size:13px;color:var(--muted)}
+.scores dd {font:600 22px/1.6 ui-monospace,monospace;color:var(--ink)}
+@media(max-width:500px){.scores{grid-template-columns:1fr 1fr;gap:10px}.scores dd{font-size:17px}.scores dt{font-size:12px}}
 #arena {font:600 3.1px system-ui;fill:var(--ink);text-anchor:middle}
 #arena text {pointer-events:none}
 #cursor,#clock,#positions {font:13px/1.7 ui-monospace,monospace}

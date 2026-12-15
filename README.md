@@ -4,9 +4,11 @@
 
 ![Recommended Python 3.10–3.13](https://img.shields.io/badge/Python-3.10%E2%80%933.13-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-00897B) ![OpenCV](https://img.shields.io/badge/Vision-OpenCV-5C3EE8) [![Tests with pytest](https://img.shields.io/badge/Tests-pytest-0A7494)](tests/test_tracker.py)
 
-Track particles in a video or simulate a passive spherical robot moving across a tabletop. NanoMed Tracker v0.3 runs locally. The synthetic video demo compares detections with known positions; the M1 simulator generates reference trajectories, not measurements.
+NanoMed Tracker v0.4 runs locally. Track particles in a video, check detections against known synthetic positions or simulate a passive spherical robot moving across a tabletop.
 
-**New: [Navigation experiments](http://127.0.0.1:8501/navigation)** · [Preview](docs/navigation.png). Edit obstacles and waypoints, then compare P and PID on one planned route.
+**New in v0.4 · [Visual feedback](http://127.0.0.1:8501/vision)** · [Preview](docs/vision.png). Replay what the virtual camera saw and what the controller received, then check whether the sphere actually stopped at each waypoint.
+
+**[Navigation experiments](http://127.0.0.1:8501/navigation)** · [Preview](docs/navigation.png). Edit obstacles and waypoints, then compare P and PID on one planned route.
 
 **[M1 robot design and tabletop build guide](docs/M1.md)** · [Workbench preview](docs/m1.png). After startup, open [the M1 workbench](http://127.0.0.1:8501/m1) to rotate and separate the parts, set a target, inspect the speed curve and export samples. The 3D view uses locally bundled [Three.js r180](nanomed/static/three/LICENSE) and WebGL 2. Without WebGL, the 2D simulation still works. No hardware commands are sent.
 
@@ -43,6 +45,27 @@ Open **[127.0.0.1:8501](http://127.0.0.1:8501)**. The interface is in Chinese. K
 2. **Analyze a video.** Choose **导入视频** (import video). MP4, AVI, MOV, MKV and WebM support depends on the codec. Select bright or dark particles, then adjust the area range, maximum displacement and allowed missed frames. Threshold `0` selects Otsu’s automatic threshold.
 3. **Set the units.** Leave `μm/px` at `0` for pixel speeds unless you have a traceable spatial calibration. The tracker assumes constant frame rate. Override the file’s fps only when you know the true frame rate.
 4. **Export results.** Download the annotated MP4, paths PNG, CSVs and metrics JSON individually or as a ZIP. Successful jobs retain inputs and results under `runs/`. Stop with Ctrl+C before manually removing job directories.
+
+## Visual feedback experiment
+
+Open `/vision` and choose **运行视觉闭环** to run one simulated PID trial. Pause at frame 220 in the default example. The camera shows frame 220, while the cross on the map marks the position delivered from frame 218. Select **下一次漏检** to jump to a missed detection, then advance the timeline two frames to see its effect on the drive.
+
+The virtual camera renders a 320 × 200 grayscale image at 60 Hz and 2 px/mm. OpenCV extracts the bright sphere’s centroid. The controller uses only delivered centroids to estimate velocity, steer, switch turns and declare stops. Without a reading it applies zero drive, so the sphere can coast. After the initial delay, 60 consecutive missing readings end the trial.
+
+**Try changing only the delay from 2 to 10 frames.** Each row is one run on the default map with seed 42, per-axis jitter σ = 0.2 mm and a 5% chance of hiding the sphere in each image. Both runs declared two stops. These simulations cannot establish a success rate or physical accuracy.
+
+| Delay | Verified stops | Elapsed | Detected / frames | Received / frames | Detection RMSE | Feedback RMSE | Path RMSE |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 2/2 | 11.917 s | 686/716 | 684/716 | 0.336 mm | 0.703 mm | 0.174 mm |
+| 10 | 0/2 | 19.767 s | 1132/1187 | 1122/1187 | 0.346 mm | 2.703 mm | 0.742 mm |
+
+Detection RMSE compares a centroid with the sphere’s position **at capture**. Feedback RMSE compares it with the position **at delivery**. Each uses only valid observations. Path RMSE measures the sphere’s distance from the active route segment over all samples.
+
+The controller declares a stop after five consecutive readings within 0.75 mm at an estimated speed ≤ 2 mm/s. The evaluator checks the unrounded simulated position and speed at each declaration against limits of 1 mm and 2 mm/s. The exported `stop_passed` list records the verdict for each frame in `declarations`. At 10 frames of delay, both declarations failed that check (`false_stop`).
+
+Choose **导出实验 JSON** to save the scene, route, samples and camera frames. Each frame includes a base64 PNG, detected `center` in mm, zero-based feedback `source` index and `drive`. Missing detections or sources are `null`. To reproduce the run, send only the exported `scene` object as JSON to `POST /api/vision`. No physical camera or robot is connected.
+
+[Camera, controller and scoring](nanomed/vision.py) · [Tests](tests/test_vision.py)
 
 ## Navigation experiment
 
