@@ -1,0 +1,1 @@
+BLOCKED: The container's Chromium policy rejected navigation to the local development server (ERR_BLOCKED_BY_ADMINISTRATOR). No browser interaction or playback success is claimed. The server home page was reachable using Python's HTTP client; the automated HTTP integration tests passed. Browser UI must be verified on the user's own machine.

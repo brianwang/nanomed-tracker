@@ -1,0 +1,4 @@
+......                                                                   [100%]
+6 passed in 3.39s
+PASS: both MP4 files decoded to 120 frames at 640×400 via OpenCV.
+PASS: JavaScript syntax (node --check).
