@@ -30,7 +30,10 @@
 .\.venv\Scripts\python.exe run.py
 ```
 
-浏览器打开 **[127.0.0.1:8501](http://127.0.0.1:8501)**。服务没有身份认证，请仅监听本机回环地址。如果端口被占用，可使用虚拟环境里的 Python 执行 `python -m uvicorn nanomed.app:app --host 127.0.0.1 --port 8502`，再打开对应端口。
+浏览器打开 **[127.0.0.1:8501](http://127.0.0.1:8501)**。服务没有身份认证，请仅监听本机回环地址。如果 8501 端口被占用，请按操作系统选择以下命令，再打开 [127.0.0.1:8502](http://127.0.0.1:8502)。
+
+- macOS / Linux：`.venv/bin/python -m uvicorn nanomed.app:app --host 127.0.0.1 --port 8502`
+- Windows PowerShell：`.\.venv\Scripts\python.exe -m uvicorn nanomed.app:app --host 127.0.0.1 --port 8502`
 
 1. **运行示例。** 选择「合成实验」→「生成视频并追踪」。默认使用 6 颗微粒、120 帧、20 FPS 和随机种子 42。可以将视频里的编号尾迹与下方完整轨迹图对照。
 2. **分析自己的视频。** 选择「导入视频」。支持 MP4、AVI、MOV、MKV 和 WebM，能否解码取决于编码格式。先选择亮颗粒或暗颗粒，再调整面积范围、最大帧间位移和允许丢失帧数。阈值为 `0` 时使用 Otsu 自动分割。

@@ -30,7 +30,10 @@ Use 64-bit Python 3.10–3.13 (recommended). From the project root, create a vir
 .\.venv\Scripts\python.exe run.py
 ```
 
-Open **[127.0.0.1:8501](http://127.0.0.1:8501)**. The interface is in Chinese. Keep the server on loopback: it has no authentication. If the port is busy, use the virtual environment’s Python to run `python -m uvicorn nanomed.app:app --host 127.0.0.1 --port 8502` instead.
+Open **[127.0.0.1:8501](http://127.0.0.1:8501)**. The interface is in Chinese. Keep the server on loopback: it has no authentication. If port 8501 is busy, use the command for your platform below and open [127.0.0.1:8502](http://127.0.0.1:8502).
+
+- macOS / Linux: `.venv/bin/python -m uvicorn nanomed.app:app --host 127.0.0.1 --port 8502`
+- Windows PowerShell: `.\.venv\Scripts\python.exe -m uvicorn nanomed.app:app --host 127.0.0.1 --port 8502`
 
 1. **Try the demo.** Choose **合成实验** (synthetic experiment) → **生成视频并追踪** (generate and track). The defaults use six particles, 120 frames, 20 fps and seed 42. Compare the numbered trails with the full paths below.
 2. **Analyze a video.** Choose **导入视频** (import video). MP4, AVI, MOV, MKV and WebM support depends on the codec. Select bright or dark particles, then adjust the area range, maximum displacement and allowed missed frames. Threshold `0` selects Otsu’s automatic threshold.
