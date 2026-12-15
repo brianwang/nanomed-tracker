@@ -1,61 +1,93 @@
-# NanoMed Tracker V0.1
+# NanoMed Tracker · 2D Particle Tracking
 
-NanoMed AI 第一阶段：本地运行的二维微粒/微机器人实验视频分析原型。**仅限非临床科研，不是医疗器械、诊断工具、磁场控制系统或真实血液仿真系统。** 不要导入患者数据或用于人体治疗。
+**English** · [简体中文](README.zh-CN.md)
 
-## 快速启动
+![Recommended Python 3.10–3.13](https://img.shields.io/badge/Python-3.10%E2%80%933.13-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-00897B) ![OpenCV](https://img.shields.io/badge/Vision-OpenCV-5C3EE8) [![Tests with pytest](https://img.shields.io/badge/Tests-pytest-0A7494)](tests/test_tracker.py)
 
-建议 Python 3.10–3.13，64 位 Windows、macOS 或 Linux。解压后进入项目目录（含 run.py）。安装依赖需要互联网；运行本身不使用云端服务。首次安装时间取决于环境。
+Track particles in a video, inspect their paths and export frame-by-frame speeds. NanoMed Tracker v0.1 runs locally on a CPU. Try the synthetic experiment first to compare the tracker’s output with known positions, without needing a microscope or your own footage.
 
-```bash
-python -m venv .venv
-```
-Windows PowerShell：
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe run.py
-```
-macOS / Linux：
+![Six synthetic particles moving along separate paths, each with a numbered trail](examples/tracking.gif)
+
+*Six seconds of synthetic footage. The preview uses 10 fps and a simplified background. [Source video](examples/synthetic.mp4) · [Full 20 fps annotated video](examples/annotated.mp4)*
+
+> **Non-clinical research only.** Do not import patient data or use this prototype for diagnosis or treatment. It does not control magnetic fields or simulate blood flow.
+
+## Run locally
+
+Use 64-bit Python 3.10–3.13 (recommended). From the project root, create a virtual environment with `python -m venv .venv`, then run the commands for your platform. Installation needs internet access; analysis runs offline.
+
+**macOS / Linux**
+
 ```bash
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python run.py
 ```
-浏览器打开 **http://127.0.0.1:8501** 。Ctrl+C 停止。默认仅监听本机；不要直接暴露到公网（没有身份认证或访问控制）。结果保存于 `runs/`；关闭服务后可手动清理。端口冲突时可运行 `python -m uvicorn nanomed.app:app --host 127.0.0.1 --port 8502`，再打开对应网址。
 
-## 使用方法
+**Windows PowerShell**
 
-1. 选择「合成实验」，点击「生成视频并追踪」。默认生成 6 颗粒、120 帧、20 FPS、随机种子 42 的示例。可调整噪声、亮暗、颗粒数量。
-2. 查看带追踪 ID 的标注视频、完整轨迹、逐帧速度曲线、统计和真实坐标误差。
-3. 「导入视频」支持 MP4、AVI、MOV、MKV、WebM（实际解码依赖编码器）。调整阈值、颗粒面积范围、最大帧间位移及允许丢失帧数。阈值 0 表示 Otsu 自动阈值。
-4. 如果显微镜有可溯源的空间标定，输入 μm/px；没有标定请留 0，此时仅计算 px/s，不生成伪造的物理单位。帧率默认读取容器元数据，可在确知真实帧率时覆盖。当前仅支持恒定帧率假设。
-5. 下载 CSV、轨迹 PNG、标注 MP4、指标 JSON 或全部结果 ZIP。合成实验另外提供真实坐标 CSV 和原始 MP4。
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
+```
 
-## 源代码与样例
+Open **[127.0.0.1:8501](http://127.0.0.1:8501)**. The interface is in Chinese. Keep the server on loopback: it has no authentication. If the port is busy, use the virtual environment’s Python to run `python -m uvicorn nanomed.app:app --host 127.0.0.1 --port 8502` instead.
 
-- `run.py`：本地启动入口。
-- `nanomed/core.py`：合成显微视频、检测、轨迹匹配、速度计算、CSV、视频标注、基准评价。
-- `nanomed/app.py`：FastAPI 本地 HTTP 接口。
-- `nanomed/static/`：网页界面（原生 HTML/CSS/JS，无 CDN）。
-- `tests/test_tracker.py`：自动化测试。
-- `examples/`：实测合成视频、标注视频、真实坐标、轨迹 CSV、轨迹 PNG、统计和测试日志。
+1. **Try the demo.** Choose **合成实验** (synthetic experiment) → **生成视频并追踪** (generate and track). The defaults use six particles, 120 frames, 20 fps and seed 42. Compare the numbered trails with the full paths below.
+2. **Analyze a video.** Choose **导入视频** (import video). MP4, AVI, MOV, MKV and WebM support depends on the codec. Select bright or dark particles, then adjust the area range, maximum displacement and allowed missed frames. Threshold `0` selects Otsu’s automatic threshold.
+3. **Set the units.** Leave `μm/px` at `0` for pixel speeds unless you have a traceable spatial calibration. The tracker assumes constant frame rate. Override the file’s fps only when you know the true frame rate.
+4. **Export results.** Download the annotated MP4, paths PNG, CSVs and metrics JSON individually or as a ZIP. Successful jobs retain inputs and results under `runs/`. Stop with Ctrl+C before manually removing job directories.
 
-## 算法与数据解释
+## Synthetic benchmark
 
-采用高斯去噪、Otsu/固定阈值、连通域质心；使用恒速预测、距离门控、匈牙利匹配和短时丢失保留进行多目标关联。无深度学习模型，无 GPU 要求。速度 = 相邻有效观测的欧氏距离 / 实际帧间隔。`gap_frames` 是有效观测之间的帧索引差（1 表示相邻帧）。丢失帧不会补造坐标，跨间隔的速度只能视为平均弦速，路径可能被低估。每条轨迹平均速度 = 路径长度 / 首尾观测时间差；全局平均速度按各轨迹观测持续时间加权。`track_id` 是软件分配的标识，不代表真实生物身份。
+![All six numbered trajectories over the first frame of the synthetic video](examples/trajectories.png)
 
-合成基准逐帧用 5 像素门限做一对一匹配：精确率 = 匹配数 / 估计点数，召回率 = 匹配数 / 真值点数，位置 RMSE 为匹配点欧氏误差均方根；ID 切换按同一真值 ID 的连续匹配身份变化计数。位置误差只对匹配点计算，须结合精确率与召回率解读。合成颗粒轨迹预设彼此分离，不验证交叉、拥挤、严重遮挡、真实纳米成像或临床性能。
+The bundled 640 × 400 sample has six separated particles across 120 frames. For each frame, the evaluator pairs predictions with ground truth one-to-one within 5 pixels. The benchmark uses the full sample, not the preview GIF.
 
-## 测试
+| Metric | Bundled sample |
+| --- | ---: |
+| Precision · matches / predictions | 720 / 720 (100%) |
+| Recall · matches / ground-truth points | 720 / 720 (100%) |
+| Position RMSE · 720 matched points | 0.096 px |
+| ID switches across 6 reference paths | 0 |
+
+RMSE excludes unmatched points, so read it alongside precision and recall. This sample does **not** test crossings, crowding, heavy occlusion or real microscope footage. The synthetic motion is not a physical model. A track ID labels a software trajectory, not a biological identity.
+
+[Ground truth](examples/ground_truth.csv) · [Per-frame observations](examples/tracks.csv) · [Track summaries](examples/track_summary.csv) · [Metrics JSON](examples/metrics.json)
+
+## How tracking works
+
+```mermaid
+flowchart TD
+    UI[Local browser] --> API[FastAPI]
+    API --> Demo[Synthetic video and ground truth]
+    API --> Upload[Uploaded video]
+    Demo --> Detect[OpenCV segmentation and centroids]
+    Upload --> Detect
+    Detect --> Link[Motion prediction and Hungarian matching]
+    Link --> Measure[Filter short tracks and measure speeds]
+    Measure --> Results[CSV, PNG and annotated MP4]
+    Demo -->|Ground truth| Check[Synthetic benchmark only]
+    Measure -->|Synthetic tracks| Check
+    Results --> Export[Local results and ZIP]
+    Check --> Export
+```
+
+[FastAPI](nanomed/app.py) serves the browser UI and runs each request synchronously. The [tracking pipeline](nanomed/core.py) smooths frames, thresholds them and finds connected-component centroids. A constant-velocity prediction and distance limits constrain SciPy’s Hungarian assignment. Tracks stay eligible for matching across short gaps. A second video pass draws the trails, and `imageio-ffmpeg` converts the result to H.264 MP4.
+
+- **Missed frames:** `gap_frames` is the difference between observed frame indices. Adjacent frames have a gap of 1. Speed is `step_px × fps / gap_frames`. No positions are inserted. The straight line across a gap can underestimate the actual path.
+- **Mean speed:** Each track’s path length is divided by its elapsed time. The overall mean divides total path length by the sum of track durations. Without calibration, speeds stay in px/s and physical-unit CSV fields stay empty.
+- **Limits:** 100 MiB per upload, 1,200 frames, 2,073,600 pixels per frame and 300 detections per frame. Only optically resolvable 2D particles can be tracked. Real experiments may require drift correction, retuning and independent annotations.
+
+## Tests
+
+Using the virtual environment’s Python, run these commands from the project root. The development requirements include the runtime dependencies. The HTTP test uses a temporary directory and does not need a running server.
 
 ```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python -m pytest -q tests/test_tracker.py::test_http_endpoints
 ```
-本次交付在 Linux / Python 环境实际执行 6 项测试，包括亮/暗颗粒、丢帧速度、单位、参数验证、HTTP 生成和上传、下载与非法文件处理。具体版本与浏览器测试见 `examples/environment.txt` 和日志。
 
-## 限制与后续方向
+On Windows, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`. The [test suite](tests/test_tracker.py) covers bright and dark particles, speed across gaps, calibration, validation and HTTP uploads and downloads.
 
-- 上限 100 MiB、1200 帧、每帧 2,073,600 像素、每帧 300 个检测。处理在服务器进程内同步完成，非生产级服务。
-- 只分析视频中可分辨的二维颗粒；普通光学显微镜不能直接解析单个几十纳米颗粒的形态。真实数据可能需要重调参数、去除漂移、独立真值标注。
-- 目前尚无真实实验室数据验证，无临床/动物实验，无磁场设备驱动。合成运动不是流体动力学或血液模型。
-- 将来可加入独立的非生物分叉流道仿真、流体漂移、扩散、抽象的吸附/脱附状态和统计分析；它们需要专业研究验证，不能据此给出人体使用参数。
-- 第三方依赖遵循各自许可证；商业分发前须核查许可证、数据权利、专利和适用法规。
+Third-party dependencies retain their own licenses. Review those terms, data rights and applicable regulations before commercial distribution.
