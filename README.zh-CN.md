@@ -4,7 +4,9 @@
 
 ![推荐 Python 3.10–3.13](https://img.shields.io/badge/Python-3.10%E2%80%933.13-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-00897B) ![OpenCV](https://img.shields.io/badge/Vision-OpenCV-5C3EE8) [![使用 pytest 测试](https://img.shields.io/badge/Tests-pytest-0A7494)](tests/test_tracker.py)
 
-从视频中追踪微粒，查看运动轨迹，导出逐帧速度。NanoMed Tracker v0.1 在本地 CPU 上运行。即使手边没有显微镜或实验视频，也可以先运行合成实验，将追踪结果与已知坐标逐帧对照。
+从视频中追踪微粒，或模拟无源球形机器人在桌面上运动。NanoMed Tracker v0.2 在本地运行。合成视频实验用于对照已知坐标评估追踪结果；M1 仿真生成参考轨迹，不是实物测量。
+
+**新增：[M1 机器人设计与桌面搭建指南](docs/M1.zh-CN.md)** · [实验台预览](docs/m1.png)。启动后进入 [M1 实验台](http://127.0.0.1:8501/m1)，可旋转和分解模型、点选目标、查看速度曲线并导出采样记录。三维视图使用本地 [Three.js r180](nanomed/static/three/LICENSE) 和 WebGL 2。不支持 WebGL 时仍可运行二维仿真。软件不向硬件发送指令。
 
 ![六颗合成微粒沿各自的路径运动，每颗微粒都有编号和彩色尾迹](examples/tracking.gif)
 

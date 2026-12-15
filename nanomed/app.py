@@ -2,7 +2,9 @@
 from pathlib import Path
 from uuid import uuid4
 import json, os, shutil, zipfile
-from fastapi import FastAPI, File, Form, UploadFile, HTTPException
+from fastapi import FastAPI, File, Form, UploadFile, HTTPException, Body
+from . import __version__
+from .simulation import simulate
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from .core import Settings, generate_synthetic, analyze, benchmark, browser_video
@@ -10,12 +12,23 @@ from .core import Settings, generate_synthetic, analyze, benchmark, browser_vide
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get('NANOMED_DATA', str(ROOT.parent / 'runs'))).resolve()
 DATA.mkdir(parents=True, exist_ok=True)
-app = FastAPI(title='NanoMed Tracker V0.1', docs_url=None, redoc_url=None)
+app = FastAPI(title='NanoMed Tracker', version=__version__, docs_url=None, redoc_url=None)
 app.mount('/static', StaticFiles(directory=ROOT/'static'), name='static')
 ALLOWED = {'synthetic.mp4','ground_truth.csv','tracks.csv','track_summary.csv','trajectories.png','annotated.mp4','metrics.json','results.zip'}
 
 @app.get('/')
 def home(): return FileResponse(ROOT/'static'/'index.html')
+
+@app.get('/m1')
+def m1(): return FileResponse(ROOT/'static'/'m1.html')
+
+@app.post('/api/m1')
+def experiment(x: float = Body(...), y: float = Body(...),
+               diameter: float = Body(...), limit: float = Body(...)):
+    try:
+        return {'samples': simulate(x, y, diameter, limit)}
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
 
 def complete(d, source, s, synthetic=False):
     result=analyze(source,d,s)

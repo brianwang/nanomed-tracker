@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M1 机器人实验台 · NanoMed</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23008468'/%3E%3Ccircle cx='12' cy='10' r='4' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/m1.css">
+  <script type="module" src="/static/m1.js"></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="工作区">
+  <strong><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><circle cx="18" cy="18" r="6" fill="#79e4c6"/><g stroke="#79e4c6" stroke-width="1.7" fill="none"><ellipse cx="18" cy="18" rx="17" ry="9" transform="rotate(-40 18 18)"/><ellipse cx="18" cy="18" rx="17" ry="9" transform="rotate(40 18 18)"/></g></svg>NanoMed <small>V0.2</small></strong>
+  <a href="/">视频追踪</a><a aria-current="page" href="/m1">M1 实验台</a>
+</nav></header>
+<main class="wrap">
+  <div class="intro"><div><div class="eyebrow">M1 / TABLETOP ROBOTICS</div><h1>球形机器人实验台</h1></div><p>非生物桌面仿真 · 未连接硬件</p></div>
+  <div class="panels">
+    <section class="model">
+      <div class="row"><h2>结构设计</h2><div class="switch"><button id="solid" aria-pressed="false">组装</button><button id="split" aria-pressed="true">分解</button></div></div>
+      <div class="viewport">
+        <canvas id="robot" tabindex="0" aria-label="三维概念模型。拖动或用方向键旋转，加减键缩放。" aria-describedby="parts"></canvas>
+        <div id="fallback" hidden>当前浏览器不支持三维预览。结构说明和运动仿真仍可用。</div>
+        <div class="notation" aria-hidden="true">M1 <span>/</span> Ø <span id="size">10</span> mm</div>
+        <div class="tools"><button id="plus" aria-label="放大模型">+</button><button id="minus" aria-label="缩小模型">−</button><button id="home" aria-label="还原视角">⟲</button></div>
+      </div>
+      <div class="row hint"><span>拖动旋转 · 滚轮缩放</span><span>概念模型，非加工图</span></div>
+      <dl id="parts">
+        <dt><i class="shell"></i>聚合物外壳</dt><dd>上下半壳形成滚动表面</dd>
+        <dt><i class="core"></i>磁响应内核</dt><dd>居中固定，响应外部驱动</dd>
+        <dt><i class="mark"></i>视觉标记</dt><dd>非对称点阵，辅助观察转动</dd>
+      </dl>
+      <label class="row" for="diameter">球体直径 <output id="diameterValue" for="diameter">10 mm</output></label>
+      <input form="experiment" type="range" id="diameter" min="6" max="16" value="10">
+    </section>
+    <section>
+      <div class="row"><h2>二维运动仿真</h2><span id="state" role="status">等待开始</span></div>
+      <div class="board">
+        <svg id="arena" viewBox="0 0 160 100" role="img" aria-label="160 × 100 毫米平面。左上角为原点。点击设置目标，或使用下方坐标输入框。">
+          <defs>
+            <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="var(--grid)" stroke-width=".35"/></pattern>
+            <radialGradient id="ball" cx="32%" cy="25%" r="78%"><stop stop-color="#b0f6dc"/><stop offset=".46" stop-color="#1baf93"/><stop offset="1" stop-color="#07585b"/></radialGradient>
+          </defs>
+          <rect width="160" height="100" fill="url(#grid)"/>
+          <rect id="bounds" fill="none" stroke="var(--muted)" stroke-width=".25" stroke-dasharray="1 1.2"/>
+          <path id="direct" fill="none" stroke="var(--muted)" stroke-width=".45" stroke-dasharray="2 1.7"/>
+          <polyline id="trace" fill="none" stroke="var(--series)" stroke-width=".9"/>
+          <circle cx="26" cy="72" r="1.7" fill="var(--series)"/>
+          <circle id="body" cx="26" cy="72" r="5" fill="url(#ball)" stroke="#07585b" stroke-width=".3"/>
+          <g id="target" stroke="var(--target)" stroke-width=".7" fill="none"><circle r="3.5"/><path d="M-5 0H-2M2 0H5M0 -5V-2M0 2V5"/><circle r=".8"/></g>
+        </svg>
+      </div>
+      <div class="row hint"><span>点击网格设定目标 · 每格 10 mm</span><span>160 × 100 mm</span></div>
+      <form id="experiment">
+        <div class="fields">
+          <label>目标 X (mm)<input id="x" type="number" value="132" required step="0.5"></label>
+          <label>目标 Y (mm)<input id="y" type="number" value="25" required step="0.5"></label>
+          <label>限速 (mm/s)<input id="limit" type="number" value="30" min="10" max="60" required></label>
+        </div>
+        <div class="actions"><button id="start" type="submit">开始仿真</button><button type="button" id="resetRun">重置</button><button type="button" id="export" disabled>导出 CSV</button></div>
+        <p id="error" role="alert"></p>
+      </form>
+    </section>
+  </div>
+  <section class="monitor">
+    <div class="row"><h2>运动记录</h2><span class="hint">仿真值 · 60 Hz</span></div>
+    <div class="readouts">
+      <div>时间 (s)<b id="time">0.00</b></div><div>位置 X, Y (mm)<b id="position">26.0, 72.0</b></div>
+      <div>速度 (mm/s)<b id="speed">0.00</b></div><div>目标距离 (mm)<b id="distance">—</b></div>
+    </div>
+    <p class="hint" style="margin-top:16px">仿真速度 (mm/s) · 时间 (s)</p>
+    <div id="plot"><svg id="chart" role="img" aria-label="仿真速度随时间变化图，完整数据见下方表格"></svg><span id="tip" hidden></span></div>
+    <details id="records"><summary>逐帧数据表</summary><div class="scroll"><table><thead><tr><th>时间 (s)</th><th>X (mm)</th><th>Y (mm)</th><th>速度 (mm/s)</th><th>目标距离 (mm)</th></tr></thead><tbody id="samples"></tbody></table></div></details>
+  </section>
+  <details class="note"><summary>模型假设与实验方法</summary><p>左上为原点，向右为 X 正向，向下为 Y 正向。球心从 (26, 72) mm 静止出发。虚线边框限制球心位置，直径影响边界，不改变动力学系数。修改参数或目标会清空当前记录。</p><p>模型沿目标方向施加有上限的驱动和线性阻力。距离不超过 0.05 mm 且速度不超过 0.1 mm/s 时结束。该过程不模拟真实磁场、滚动摩擦、流体或遮挡，也不使用摄像头反馈。请先导出记录再离开页面。</p></details>
+  <footer>NanoMed M1 · 仅供非临床研究与教学，禁止用于诊断或治疗。</footer>
+</main>
+</body></html>

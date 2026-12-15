@@ -4,7 +4,9 @@
 
 ![Recommended Python 3.10–3.13](https://img.shields.io/badge/Python-3.10%E2%80%933.13-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-00897B) ![OpenCV](https://img.shields.io/badge/Vision-OpenCV-5C3EE8) [![Tests with pytest](https://img.shields.io/badge/Tests-pytest-0A7494)](tests/test_tracker.py)
 
-Track particles in a video, inspect their paths and export frame-by-frame speeds. NanoMed Tracker v0.1 runs locally on a CPU. Try the synthetic experiment first to compare the tracker’s output with known positions, without needing a microscope or your own footage.
+Track particles in a video or simulate a passive spherical robot moving across a tabletop. NanoMed Tracker v0.2 runs locally. The synthetic video demo compares detections with known positions; the M1 simulator generates reference trajectories, not measurements.
+
+**New: [M1 robot design and tabletop build guide](docs/M1.md)** · [Workbench preview](docs/m1.png). After startup, open [the M1 workbench](http://127.0.0.1:8501/m1) to rotate and separate the parts, set a target, inspect the speed curve and export samples. The 3D view uses locally bundled [Three.js r180](nanomed/static/three/LICENSE) and WebGL 2. Without WebGL, the 2D simulation still works. No hardware commands are sent.
 
 ![Six synthetic particles moving along separate paths, each with a numbered trail](examples/tracking.gif)
 
