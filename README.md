@@ -10,7 +10,7 @@ NanoMed Tracker v0.4 runs locally. Track particles in a video, check detections 
 
 **[Navigation experiments](http://127.0.0.1:8501/navigation)** · [Preview](docs/navigation.png). Edit obstacles and waypoints, then compare P and PID on one planned route.
 
-**[M1 robot design and tabletop build guide](docs/M1.md)** · [Workbench preview](docs/m1.png). After startup, open [the M1 workbench](http://127.0.0.1:8501/m1) to rotate and separate the parts, set a target, inspect the speed curve and export samples. The 3D view uses locally bundled [Three.js r180](nanomed/static/three/LICENSE) and WebGL 2. Without WebGL, the 2D simulation still works. No hardware commands are sent.
+**[M1 robot design and tabletop build guide](docs/M1.md)** · [Magnetic tabletop prototype checklist (Chinese)](docs/M1-bench-checklist.zh-CN.md) · [Workbench preview](docs/m1.png). After startup, open [the M1 workbench](http://127.0.0.1:8501/m1) to rotate and separate the parts, set a target, inspect the speed curve and export samples. The 3D view uses locally bundled [Three.js r180](nanomed/static/three/LICENSE) and WebGL 2. Without WebGL, the 2D simulation still works. No hardware commands are sent.
 
 ![Six synthetic particles moving along separate paths, each with a numbered trail](examples/tracking.gif)
 

@@ -10,7 +10,7 @@ NanoMed Tracker v0.4 在本地运行。可以从视频中追踪微粒，用合�
 
 **[导航实验](http://127.0.0.1:8501/navigation)** · [界面预览](docs/navigation.png)。编辑障碍与航点，让 P 和 PID 沿同一条规划路线完成对照实验。
 
-**[M1 机器人设计与桌面搭建指南](docs/M1.zh-CN.md)** · [实验台预览](docs/m1.png)。启动后进入 [M1 实验台](http://127.0.0.1:8501/m1)，可旋转和分解模型、点选目标、查看速度曲线并导出采样记录。三维视图使用本地 [Three.js r180](nanomed/static/three/LICENSE) 和 WebGL 2。不支持 WebGL 时仍可运行二维仿真。软件不向硬件发送指令。
+**[M1 机器人设计与桌面搭建指南](docs/M1.zh-CN.md)** · [磁驱台式原型搭建与验收清单](docs/M1-bench-checklist.zh-CN.md) · [实验台预览](docs/m1.png)。启动后进入 [M1 实验台](http://127.0.0.1:8501/m1)，可旋转和分解模型、点选目标、查看速度曲线并导出采样记录。三维视图使用本地 [Three.js r180](nanomed/static/three/LICENSE) 和 WebGL 2。不支持 WebGL 时仍可运行二维仿真。软件不向硬件发送指令。
 
 ![六颗合成微粒沿各自的路径运动，每颗微粒都有编号和彩色尾迹](examples/tracking.gif)
 
